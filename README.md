@@ -32,7 +32,7 @@ Word-salad is expected at this scale (11M params, 2000 steps, byte-level); the p
 - `generate_sample.py` — loads the saved checkpoint (`pilot_params.npz`, from the HF model repo linked below) and generates with the exact method used for the sample above.
 - `pilot_metrics.json` — machine-readable results incl. sample text and environment.
 - `training_log.txt` — verbatim training log.
-- Checkpoint weights: Hugging Face model repo `skyne98/tpu-v6e-byte-gpt-pilot` (pilot_params.npz, 43 MB).
+- Checkpoint weights: Hugging Face model repo `raspbfox/tpu-v6e-byte-gpt-pilot` (pilot_params.npz, 43 MB).
 
 ## Reproduce
 
