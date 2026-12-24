@@ -1,0 +1,48 @@
+downloading first 64MB of TinyStories train ...
+corpus tokens 67108864
+params 10942848 devices [TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0)]
+warmup loss 5.6827545166015625 compile_sec 12.3
+step 50 loss 3.1052 elapsed 0.9
+step 100 loss 3.026 elapsed 1.8
+step 150 loss 2.6799 elapsed 2.7
+step 200 loss 2.5505 elapsed 3.6
+step 250 loss 2.4 elapsed 4.5
+step 300 loss 2.393 elapsed 5.4
+step 350 loss 2.3609 elapsed 6.2
+step 400 loss 2.339 elapsed 7.1
+step 450 loss 2.274 elapsed 8.0
+step 500 loss 2.2621 elapsed 8.9
+step 550 loss 2.2655 elapsed 9.8
+step 600 loss 2.2684 elapsed 10.7
+step 650 loss 2.2369 elapsed 11.6
+step 700 loss 2.2221 elapsed 12.5
+step 750 loss 2.2474 elapsed 13.4
+step 800 loss 2.227 elapsed 14.3
+step 850 loss 2.2375 elapsed 15.2
+step 900 loss 2.1949 elapsed 16.0
+step 950 loss 2.1799 elapsed 16.9
+step 1000 loss 2.1251 elapsed 17.8
+step 1050 loss 2.1144 elapsed 18.7
+step 1100 loss 2.026 elapsed 19.6
+step 1150 loss 1.9222 elapsed 20.5
+step 1200 loss 1.8956 elapsed 21.4
+step 1250 loss 1.7155 elapsed 22.3
+step 1300 loss 1.5548 elapsed 23.2
+step 1350 loss 1.5322 elapsed 24.1
+step 1400 loss 1.4423 elapsed 25.0
+step 1450 loss 1.4003 elapsed 25.9
+step 1500 loss 1.3791 elapsed 26.8
+step 1550 loss 1.3383 elapsed 27.7
+step 1600 loss 1.2953 elapsed 28.5
+step 1650 loss 1.2027 elapsed 29.4
+step 1700 loss 1.2232 elapsed 30.3
+step 1750 loss 1.2249 elapsed 31.2
+step 1800 loss 1.2083 elapsed 32.1
+step 1850 loss 1.1502 elapsed 33.0
+step 1900 loss 1.1722 elapsed 33.9
+step 1950 loss 1.1436 elapsed 34.8
+step 2000 loss 1.1517 elapsed 35.7
+DONE steps 2000 first_loss 5.6828 final_loss 1.1517 elapsed_sec 35.7 tokens_per_sec 918253
+saved params+metrics (pre-generation)
+SAMPLE: 
+saved final metrics with sample

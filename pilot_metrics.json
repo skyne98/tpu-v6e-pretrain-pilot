@@ -1,0 +1,23 @@
+{
+  "model": "pure-JAX byte-level GPT, 6 layers, d384, 6 heads",
+  "nparams": 10942848,
+  "seq": 512,
+  "batch": 32,
+  "steps": 2000,
+  "first_loss": 5.6827545166015625,
+  "final_loss": 1.1517384052276611,
+  "train_elapsed_sec": 35.68516778945923,
+  "tokens_per_sec": 918252.6531283143,
+  "corpus_tokens_sampled": 67108864,
+  "devices": "[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0)]",
+  "sample": "Once upon a time, there was a little girl named Lily. She liked to play with Inside noise.\"\nAn and Tom and Tand them and he racher hand beautiful to picture. It forgive a was time in the she animal, and it started to be was some came and saw the house. The back said, \"Yo",
+  "zone": "asia-northeast1-b",
+  "machine_type": "ct6e-standard-1t",
+  "chip": "TPU v6 lite (Trillium), 1 chip, 31.25 GiB HBM",
+  "jax_version": "0.6.2",
+  "libptpu_version": "0.0.17",
+  "vm_runtime_minutes_approx": 9,
+  "estimated_vm_cost_usd": 0.5,
+  "tokens_seen": 32768000,
+  "note": "Short pilot: byte-level GPT pre-trained from scratch on first 64MB of TinyStories-train.txt. Sampling uses temp 0.8 with prompt-tiled fixed 512-token context (see generate_sample.py). Throughput is from this short run, not a sustained benchmark."
+}
