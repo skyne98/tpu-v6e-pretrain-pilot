@@ -67,6 +67,22 @@ uv pip install --python /tmp/venv/bin/python "jax[tpu]"
 - Per-token autoregressive sampling with growing context recompiled JAX for every new shape; fixed with a fixed 512-token context window.
 - `jax.random.choice(key, probs)` samples values *from* the probs array; correct sampling needs an index + `p=probs` (or NumPy cumulative sampling, used here).
 
+## Max-juice sweep (19 configs, third VM, same 1-chip v6e shape)
+
+Method: ~4M-token measurement per config after JIT warmup; headline = async dispatch with a fixed on-device batch; per-step-synced and fresh-host-batch timings were within ~2% (host/dataloader were not the bottleneck). Step uses `donate_argnums` for params/Adam state. TFLOPS is an analytic estimate, FLOPs/token = 3 x (L x (24D^2 + 4TD) + 2DV), not a hardware counter; vs the nominal 918 BF16 TFLOPS/chip peak the best config is ~33% MFU by this estimate.
+
+Champions:
+- **Tokens/s**: pilot model (D384 L6) + fused SDPA attention at BS32/SEQ512: **1,756,918 tok/s, 137.8 TFLOPS** (manual attention: 1,018,286 tok/s, 79.9 TFLOPS; original naive pilot loop: 918,253 tok/s).
+- **Achieved TFLOPS**: mega2048 (D2048 L6 H16, 303.7M params) + SDPA at BS16/SEQ512: **301.2 TFLOPS** (159,319 tok/s). Runners-up: xl1024+SDPA+bf16 params 287.5 TFLOPS; huge1536+SDPA 282.1 TFLOPS.
+
+Findings:
+- Fused attention (`jax.nn.dot_product_attention`, is_causal) is the biggest lever: +72% tok/s on the pilot shape; at SEQ2048 it rescues 39.3 -> 148.8 TFLOPS vs materialized T x T attention.
+- Wider models raise achieved TFLOPS (arithmetic intensity) but lower tok/s (more FLOPs per token) — pick by objective.
+- Batch size beyond 32 did not help here (BS128 base+SDPA+bf16: 1.46M tok/s < BS32 1.76M; xl1024 BS64 < BS32).
+- bf16 master weights: +2% to +9% (bench only; real training needs precision care). Async dispatch / donation explains most of the 918k -> 1.02M tok/s lift on the unchanged manual-attention pilot shape.
+
+Full data: `bench_results_all.json` (19 configs), harness: `bench_tpu.py` (edit CONFIGS per round), verbatim logs: `bench_logs.txt`.
+
 ## Why this exists
 
 Independent-researcher pilot validating Trillium v6e access, JAX bring-up and from-scratch pre-training throughput/cost on the cheapest TPU shape, ahead of a TPU Research Cloud application for multi-chip pre-training experiments. Corpus: TinyStories (roneneldan) via Hugging Face datasets.
