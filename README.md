@@ -86,3 +86,32 @@ Full data: `bench_results_all.json` (19 configs), harness: `bench_tpu.py` (edit 
 ## Why this exists
 
 Independent-researcher pilot validating Trillium v6e access, JAX bring-up and from-scratch pre-training throughput/cost on the cheapest TPU shape, ahead of a TPU Research Cloud application for multi-chip pre-training experiments. Corpus: TinyStories (roneneldan) via Hugging Face datasets.
+
+## Round 4: guide-applied v2 harness, coarse MoE + n-gram table (2026-12-24, ct6e-standard-1t asia-northeast1-b)
+
+Research (official Cloud TPU performance guide; Sail Industries v6e write-up that took Gemma training from 32% to 63% MFU; MaxText benchmark/performance docs) pointed at memory-bandwidth stalls as the main v6e gap. Harness v1 upcast activations to fp32 in every matmul/LayerNorm/GELU. `bench4_tpu.py` keeps activations bf16 end-to-end (LayerNorm statistics in fp32 internally, bf16 out), approximate GELU, fused SDPA, bf16 params/grads/Adam states.
+
+Dense v2 vs best v1 SDPA numbers (same shapes, async tok/s, analytic TFLOPS):
+
+- `base_v2` D384 L6 SEQ512 BS32: 2,003,096 tok/s, 157.1 TFLOPS (was base_sdpa 1,756,918 / 137.8; +14%)
+- `xl1024_v2` D1024 L8 SEQ1024 BS32: 518,212 tok/s, 366.0 TFLOPS (was 407,100 / 287.5; +27%)
+- `mega2048_v2` D2048 L6 SEQ512 BS16: 231,158 tok/s, 437.0 TFLOPS (was 159,319 / 301.2; +45%) — new peak, about 48% of the 918 TFLOPS bf16 nominal peak by our analytic formula. For context, vorushin/tpuchat reports 433,606 tok/s at 51.4% MXU on a single v6e with Splash/Pallas attention (profiler MXU basis, different shape).
+- `dense_d1024_l12` (MoE comparator): 372,504 tok/s, 366.2 TFLOPS, 151.9M params.
+
+Coarse MoE (capacity-padded grouped expert GEMMs, CAP = 1.25x mean tokens/expert, top-2 renormalized routing, no aux loss in bench):
+
+- `moe16_d1024_l12`: E=16, k=2, D=1024, L=12, BS32 SEQ512 — 1.663B total / 252.6M active params, 100,947 tok/s, 160.2 TFLOPS analytic-active (about 200 TFLOPS executed incl. padding), compile 52.9s.
+- `moe8_d1280_l10`: E=8, k=2, D=1280, L=10 — 1.116B total / 328.8M active, 94,361 tok/s, 193.1 TFLOPS.
+
+Single-chip MoE is slower per token than the same-size dense model: expert weights are streamed for few tokens each and gather/scatter/sort overheads land on one chip. A grouped-GEMM micro-probe (in bench4_logs.txt) measured train-equivalent TFLOPS: dense GEMM pair 614, capacity-einsum grouped 490, `jax.lax.ragged_dot` 150 — ragged_dot lowers poorly on TPU here and was not integrated; MaxText production MoE uses Tokamax GMM Pallas kernels instead.
+
+Hashed byte-trigram table (2^20 rows x 256 bf16, projected to D, added at embedding; dense-table emulation — real SparseCore offloads the sparse lookup/update, here the whole table takes a dense Adam step):
+
+- `moe16_ngram`: 97,791 tok/s (-3.1% vs moe16), final loss 1.8354 vs 2.4749 at identical 122 steps.
+- `moe8_ngram`: 93,074 tok/s (-1.4%), final loss 1.8728 vs 2.4734.
+
+The table buys a large byte-level loss improvement for about 3% speed at this scale.
+
+VM deleted immediately after artifact download and verified absent from the project.
+
+Files: `bench4_tpu.py` (harness; supports MoE + n-gram configs), `bench4_results_all.json` (8 configs), `bench4_logs.txt` (dense, MoE, n-gram runs incl. first-attempt errors that were fixed (bincount length, uint32 hash), plus ragged_dot probes).
